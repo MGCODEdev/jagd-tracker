@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hintergrund und Grundtextfarbe */
+body {
+  @apply bg-darkgreen text-white;
+}
+
+/* Formularelemente */
+input,
+button,
+select,
+textarea {
+  @apply border border-gray-700 bg-gray-800 text-white p-2 rounded;
+}
+
+/* Links */
+a {
+  @apply text-lightgreen hover:text-white;
+}
+
+/* Buttons */
+button {
+  @apply cursor-pointer;
+}

@@ -1,0 +1,27 @@
+/jagd-tracker
+├── package.json
+├── tsconfig.json
+├── next.config.js
+├── tailwind.config.js
+├── postcss.config.js
+├── prisma
+│   └── schema.prisma
+├── public
+│   ├── manifest.json
+│   └── icons/
+├── styles
+│   └── globals.css
+├── pages
+│   ├── _app.tsx
+│   ├── index.tsx
+│   ├── login.tsx
+│   ├── kills.tsx
+│   └── api
+│       ├── auth.ts
+│       ├── kills.ts
+│       └── export.ts
+└── components
+    ├── Layout.tsx
+    ├── NavBar.tsx
+    ├── KillForm.tsx
+    └── Dashboard.tsx
