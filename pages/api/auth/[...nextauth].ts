@@ -14,7 +14,7 @@ export default NextAuth({
         if (!credentials) return null;
         const user = await prisma.user.findUnique({ where: { email: credentials.email } });
         if (user && await compare(credentials.password, user.password)) {
-          return { id: user.id, name: user.name, email: user.email, role: user.role };
+          return { id: String(user.id), name: user.name, email: user.email, role: user.role };
         }
         return null;
       }
@@ -23,11 +23,11 @@ export default NextAuth({
   session: { strategy: 'jwt' },
   callbacks: {
     async session({ session, token }) {
-      if (token) session.user = { ...session.user, id: token.sub, role: token.role };
+      if (token) (session as any).user = { ...session.user, id: token.sub, role: token.role };
       return session;
     },
     async jwt({ token, user }) {
-      if (user) token.role = user.role;
+      if (user) token.role = (user as any).role;
       return token;
     }
   },

@@ -1,4 +1,4 @@
-import nextConnect from 'next-connect';
+import { createRouter } from 'next-connect';
 import multer from 'multer';
 import path from 'path';
 import { PrismaClient } from '@prisma/client';
@@ -12,7 +12,7 @@ const upload = multer({
   })
 });
 
-const handler = nextConnect();
+const handler = createRouter<any, any>();
 handler.use(upload.single('photo'));
 
 handler.post(async (req, res) => {
@@ -29,8 +29,8 @@ handler.post(async (req, res) => {
       shooter,
       weight: parseFloat(weight),
       area,
-      photo: photoPath,
-      createdById: Number(session.user.id),
+      photo: photoPath || "",
+      createdById: Number((session.user as any).id),
     }
   });
   res.status(200).json(kill);
@@ -41,11 +41,11 @@ handler.get(async (req, res) => {
   if (!session) return res.status(401).json({ error: 'Unauthorized' });
 
   const kills = await prisma.kill.findMany({
-    where: { createdById: Number(session.user.id) },
+    where: { createdById: Number((session.user as any).id) },
     orderBy: { date: 'desc' }
   });
   res.status(200).json(kills);
 });
 
 export const config = { api: { bodyParser: false } };
-export default handler;
+export default handler.handler();
