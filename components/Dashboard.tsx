@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Chart } from 'react-chartjs-2';
 import 'chart.js/auto';
 
@@ -26,9 +26,12 @@ export default function Dashboard() {
   const areaData = Object.values(areaMap);
 
   // Aggregation nach Monat
+  // ⚡ Bolt Performance: Use memoized Intl.DateTimeFormat to avoid CPU overhead from repeated toLocaleString calls
+  const monthFormatter = useMemo(() => new Intl.DateTimeFormat('default', { month: 'short', year: 'numeric' }), []);
+
   const monthMap: Record<string, number> = {};
   kills.forEach(k => {
-    const month = new Date(k.date).toLocaleString('default', { month: 'short', year: 'numeric' });
+    const month = monthFormatter.format(new Date(k.date));
     monthMap[month] = (monthMap[month] || 0) + k.count;
   });
   const monthLabels = Object.keys(monthMap);
