@@ -1,0 +1,3 @@
+## 2024-05-15 - [Intl.DateTimeFormat and Invalid Locales]
+**Learning:** Using `new Date().toLocaleDateString()` inside a React render loop (like `.map`) creates a massive CPU overhead because it instantiates a new date formatter on every iteration. Additionally, specifying 'default' as a locale (e.g., `.toLocaleString('default', ...)` or `new Intl.DateTimeFormat('default')`) is an invalid BCP 47 language tag and can lead to unexpected application crashes across browsers/environments.
+**Action:** Always pre-instantiate and memoize `Intl.DateTimeFormat` objects before passing them into loops or using them in component rendering. If falling back to the system locale, omit the locale argument or pass `undefined`, avoiding the string literal 'default'.
