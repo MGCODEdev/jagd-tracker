@@ -57,4 +57,5 @@ export default function KillForm({ onSuccess }: KillFormProps) {
       </div>
       <button type="submit" className="mt-4 px-4 py-2 rounded bg-lightgreen hover:bg-green-600">Speichern</button>
     </form>
-	
+  );
+}
