@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Chart } from 'react-chartjs-2';
 import 'chart.js/auto';
 
@@ -19,20 +19,37 @@ export default function Dashboard() {
       .then(data => setKills(data));
   }, []);
 
-  // Aggregation nach Gebiet
-  const areaMap: Record<string, number> = {};
-  kills.forEach(k => { areaMap[k.area] = (areaMap[k.area] || 0) + k.count; });
-  const areaLabels = Object.keys(areaMap);
-  const areaData = Object.values(areaMap);
+  // ⚡ Bolt Performance Optimization:
+  // 1. Memoized aggregation logic to prevent recalculation on every render
+  // 2. Merged two iteration passes into a single loop (O(n) instead of O(2n))
+  // 3. Replaced expensive, invalid `toLocaleString('default')` with a single memoized Intl.DateTimeFormat
+  const { areaLabels, areaData, monthLabels, monthData } = useMemo(() => {
+    const aMap: Record<string, number> = {};
+    const mMap: Record<string, number> = {};
 
-  // Aggregation nach Monat
-  const monthMap: Record<string, number> = {};
-  kills.forEach(k => {
-    const month = new Date(k.date).toLocaleString('default', { month: 'short', year: 'numeric' });
-    monthMap[month] = (monthMap[month] || 0) + k.count;
-  });
-  const monthLabels = Object.keys(monthMap);
-  const monthData = Object.values(monthMap);
+    // Create formatter once, use `undefined` for system default locale instead of invalid 'default' string
+    const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
+
+    for (const k of kills) {
+      // Aggregate by area
+      aMap[k.area] = (aMap[k.area] || 0) + k.count;
+
+      // Aggregate by month
+      const dateObj = new Date(k.date);
+      // Fallback for invalid dates
+      if (!isNaN(dateObj.getTime())) {
+        const month = formatter.format(dateObj);
+        mMap[month] = (mMap[month] || 0) + k.count;
+      }
+    }
+
+    return {
+      areaLabels: Object.keys(aMap),
+      areaData: Object.values(aMap),
+      monthLabels: Object.keys(mMap),
+      monthData: Object.values(mMap)
+    };
+  }, [kills]);
 
   return (
     <div className="p-4 text-white">
@@ -52,4 +69,5 @@ export default function Dashboard() {
         className="inline-block mt-6 px-4 py-2 bg-lightgreen rounded hover:bg-green-600"
       >Daten als Excel exportieren</a>
     </div>
-	
+  );
+}
