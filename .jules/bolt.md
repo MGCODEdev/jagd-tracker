@@ -1,0 +1,3 @@
+## 2026-04-22 - [Invalid Locale String Crash Prevention]
+**Learning:** Found a critical, app-crashing bug disguised as a performance issue. Using `toLocaleString('default')` causes a runtime `RangeError` because `'default'` is an invalid BCP-47 language tag. It must be `undefined` to use the system default. Combined with the performance overhead of recreating `Intl.DateTimeFormat` inside a loop, this was a major bottleneck and risk.
+**Action:** Always verify locale strings passed to `Intl.DateTimeFormat` or `toLocaleString`. Use `undefined` for system defaults, and always memoize the formatter outside of loops.
