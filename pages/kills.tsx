@@ -35,4 +35,5 @@ export default function KillsPage() {
         ))}
       </ul>
     </Layout>
-	
+	  );
+}
