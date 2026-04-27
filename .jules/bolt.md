@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimizing Date Formatting in React Render Loops
+**Learning:** Calling `new Date().toLocaleString('default', ...)` inside a loop iterating over large datasets is a significant performance bottleneck due to continuous instantiation and formatting overhead. Furthermore, passing `'default'` as the locale string is invalid per BCP 47 language tags and can cause unexpected application crashes on certain environments.
+**Action:** Always pre-instantiate an `Intl.DateTimeFormat` object outside of loops or map functions, and pass `undefined` as the locale to correctly fall back to the system default format without causing BCP 47 errors. Combine multiple iterations over the same dataset into a single pass where possible to further reduce CPU overhead.
