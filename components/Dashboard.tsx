@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Chart } from 'react-chartjs-2';
 import 'chart.js/auto';
 
@@ -10,6 +10,10 @@ interface Kill {
   area: string;
 }
 
+// Reuse DateTimeFormat instance for better performance (avoids repeated object creation)
+// Use `undefined` instead of 'default' to prevent invalid BCP 47 language tag errors
+const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
+
 export default function Dashboard() {
   const [kills, setKills] = useState<Kill[]>([]);
 
@@ -19,20 +23,28 @@ export default function Dashboard() {
       .then(data => setKills(data));
   }, []);
 
-  // Aggregation nach Gebiet
-  const areaMap: Record<string, number> = {};
-  kills.forEach(k => { areaMap[k.area] = (areaMap[k.area] || 0) + k.count; });
-  const areaLabels = Object.keys(areaMap);
-  const areaData = Object.values(areaMap);
+  // Memoize aggregation to avoid O(N) operations on unrelated re-renders
+  const { areaLabels, areaData, monthLabels, monthData } = useMemo(() => {
+    const areaMap: Record<string, number> = {};
+    const monthMap: Record<string, number> = {};
 
-  // Aggregation nach Monat
-  const monthMap: Record<string, number> = {};
-  kills.forEach(k => {
-    const month = new Date(k.date).toLocaleString('default', { month: 'short', year: 'numeric' });
-    monthMap[month] = (monthMap[month] || 0) + k.count;
-  });
-  const monthLabels = Object.keys(monthMap);
-  const monthData = Object.values(monthMap);
+    // Single pass aggregation
+    kills.forEach(k => {
+      // Aggregation nach Gebiet
+      areaMap[k.area] = (areaMap[k.area] || 0) + k.count;
+
+      // Aggregation nach Monat
+      const month = monthFormatter.format(new Date(k.date));
+      monthMap[month] = (monthMap[month] || 0) + k.count;
+    });
+
+    return {
+      areaLabels: Object.keys(areaMap),
+      areaData: Object.values(areaMap),
+      monthLabels: Object.keys(monthMap),
+      monthData: Object.values(monthMap),
+    };
+  }, [kills]);
 
   return (
     <div className="p-4 text-white">
@@ -52,4 +64,5 @@ export default function Dashboard() {
         className="inline-block mt-6 px-4 py-2 bg-lightgreen rounded hover:bg-green-600"
       >Daten als Excel exportieren</a>
     </div>
-	
+	  );
+}
