@@ -1,0 +1,3 @@
+## 2024-06-25 - React Component Render Loop Optimization
+**Learning:** Using `Intl.DateTimeFormat` inside a rendering iteration loop (like `kills.forEach`) causes a severe CPU penalty because formatting instances are heavy to initialize. The original codebase combined this with a malformed locale ('default') which creates additional overhead/risk of crashing.
+**Action:** Always instantiate `Intl.DateTimeFormat` once outside of iterations/loops when mapping over large arrays during render, and pass valid/undefined locales. Combine multiple array traversals into a single `O(N)` pass when creating multiple aggregate datasets.
