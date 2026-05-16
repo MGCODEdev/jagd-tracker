@@ -1,0 +1,3 @@
+## 2026-05-16 - Memoize Intl.DateTimeFormat in React Renders
+**Learning:** Instantiating `Intl.DateTimeFormat` dynamically inside render loop methods or simple loops across large datasets causes significant CPU overhead and can lead to performance degradation during large mapping iteration like we saw with `.toLocaleString`.
+**Action:** When working with large datasets, always extract and cache the `Intl.DateTimeFormat` instance outside the loop or utilize `useMemo` so that the heavy lifting of instantiation is bypassed on each pass, and only the lightweight `.format()` function gets repeatedly executed.
