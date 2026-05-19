@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimizing Dashboard Array Processing
+**Learning:** In a single large dataset like Dashboard.tsx, processing data iteratively in multiple separated loops (O(2N)) combined with calling `Intl.DateTimeFormat` or `.toLocaleString` within the loops incurs significant performance penalties due to function overhead, GC pressure, and instantiation costs. Next.js applications run these in the browser's main thread during renders.
+**Action:** Always combine array operations on the same large array into a single pass and hoist reusable formatters (like `Intl.DateTimeFormat`) outside the loop and the component.
