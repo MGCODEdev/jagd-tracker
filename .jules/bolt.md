@@ -1,0 +1,3 @@
+## 2024-12-08 - Optimized Date Formatting and Aggregation in Dashboard
+**Learning:** `Date.prototype.toLocaleString` creates massive CPU overhead and performance bottlenecks if instantiated repeatedly inside map or render loops, particularly with invalid or undefined locales in Next.js/React. Moreover, aggregating multiple metrics from a large dataset over separate loops multiplies iteration costs.
+**Action:** Always memoize `Intl.DateTimeFormat` instances outside loops when formatting dates inside React components or data pipelines, and merge iterations over identical large datasets into single passes to minimize compute overhead.
