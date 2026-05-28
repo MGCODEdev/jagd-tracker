@@ -1,0 +1,3 @@
+## 2024-05-28 - Temporary tsconfig.json Setup for Next.js & NextAuth
+**Learning:** When creating a temporary `tsconfig.json` for standalone type checking to bypass a broken root `package.json`, Next.js and NextAuth module imports will fail (TS2307) unless explicitly mapped in the `paths` configuration along with a `baseUrl`.
+**Action:** Next time, ensure `"baseUrl": "."` is set and add `"next/*": ["./node_modules/next/*"]` and `"next-auth/*": ["./node_modules/next-auth/*"]` to the `paths` configuration when generating a temporary `tsconfig.json` for React components that import Next.js or NextAuth modules.

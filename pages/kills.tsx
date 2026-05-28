@@ -22,6 +22,14 @@ export default function KillsPage() {
 
   useEffect(() => { fetchKills(); }, []);
 
+  // Instantiate formatter once to avoid CPU overhead inside the render loop.
+  // Using undefined for locale falls back to the system default safely.
+  const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric'
+  });
+
   return (
     <Layout>
       <h1 className="text-2xl mb-4 text-white">Abschüsse</h1>
@@ -29,10 +37,11 @@ export default function KillsPage() {
       <ul className="mt-6 space-y-4">
         {kills.map(k => (
           <li key={k.id} className="p-4 bg-lightgreen rounded">
-            <div>{new Date(k.date).toLocaleDateString()} &ndash; {k.count} Stück &ndash; {k.shooter} &ndash; {k.weight} kg &ndash; {k.area}</div>
+            <div>{dateFormatter.format(new Date(k.date))} &ndash; {k.count} Stück &ndash; {k.shooter} &ndash; {k.weight} kg &ndash; {k.area}</div>
             {k.photo && <img src={k.photo} alt="Foto" className="h-24 mt-2 rounded" />}
           </li>
         ))}
       </ul>
     </Layout>
-	
+  );
+}
