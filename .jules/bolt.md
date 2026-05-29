@@ -1,0 +1,3 @@
+## 2024-05-29 - [Optimized Date Formatting in React Render Loops]
+**Learning:** Instantiating `new Intl.DateTimeFormat` (or relying on implicit instantiation via `toLocaleString`) inside a tight render or aggregation loop causes significant and measurable CPU overhead in JavaScript. Also, using 'default' as the locale parameter is an invalid BCP 47 language tag and will cause application crashes in some environments.
+**Action:** Always extract `Intl.DateTimeFormat` instantiation outside of loops and use its `.format()` method instead. For the default system locale, pass `undefined` or omit the argument rather than passing the string `'default'`.
