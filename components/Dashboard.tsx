@@ -10,6 +10,9 @@ interface Kill {
   area: string;
 }
 
+// Memoize formatter to prevent CPU overhead during component renders
+const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
+
 export default function Dashboard() {
   const [kills, setKills] = useState<Kill[]>([]);
 
@@ -19,18 +22,22 @@ export default function Dashboard() {
       .then(data => setKills(data));
   }, []);
 
-  // Aggregation nach Gebiet
+  // Aggregation nach Gebiet und Monat (Single Pass)
   const areaMap: Record<string, number> = {};
-  kills.forEach(k => { areaMap[k.area] = (areaMap[k.area] || 0) + k.count; });
+  const monthMap: Record<string, number> = {};
+
+  kills.forEach(k => {
+    // Gebiet
+    areaMap[k.area] = (areaMap[k.area] || 0) + k.count;
+
+    // Monat
+    const month = monthFormatter.format(new Date(k.date));
+    monthMap[month] = (monthMap[month] || 0) + k.count;
+  });
+
   const areaLabels = Object.keys(areaMap);
   const areaData = Object.values(areaMap);
 
-  // Aggregation nach Monat
-  const monthMap: Record<string, number> = {};
-  kills.forEach(k => {
-    const month = new Date(k.date).toLocaleString('default', { month: 'short', year: 'numeric' });
-    monthMap[month] = (monthMap[month] || 0) + k.count;
-  });
   const monthLabels = Object.keys(monthMap);
   const monthData = Object.values(monthMap);
 
@@ -52,4 +59,5 @@ export default function Dashboard() {
         className="inline-block mt-6 px-4 py-2 bg-lightgreen rounded hover:bg-green-600"
       >Daten als Excel exportieren</a>
     </div>
-	
+	)
+}
