@@ -1,0 +1,3 @@
+## 2024-05-18 - [Optimizing Date Formatting in React Render Loops]
+**Learning:** In a loop executing potentially hundreds of times during a React render cycle, repeatedly calling `new Date(string).toLocaleString()` adds significant CPU overhead because it reinstantiates the date formatting engine implicitly.
+**Action:** Always instantiate `Intl.DateTimeFormat` globally (or outside the loop) when processing lists of dates in React components, and then use `formatter.format(date)` inside the loop. This minimizes overhead. Ensure the first argument is `undefined` so it gracefully falls back to the system locale.
