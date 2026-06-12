@@ -1,0 +1,3 @@
+## 2024-05-18 - Invalid Locales in Date Formatting crash components
+**Learning:** Calling `new Date().toLocaleString('default', ...)` or using `'default'` as the locale argument in `Intl.DateTimeFormat` throws a `RangeError: Incorrect locale information provided` in many JavaScript environments because `'default'` is not a valid BCP 47 language tag. This is a common but dangerous anti-pattern.
+**Action:** When refactoring date formatting for performance, never pass `'default'` as the locale. Always pass `undefined` (or omit the argument entirely) to correctly fall back to the system's default locale.
