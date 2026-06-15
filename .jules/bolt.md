@@ -1,0 +1,3 @@
+## 2024-05-24 - V8 Error with 'default' locale in Intl/toLocaleString
+**Learning:** Calling `new Date().toLocaleString('default', ...)` throws a `RangeError: Incorrect locale information provided` on some JavaScript engines (like V8) because 'default' is not a valid BCP 47 language tag. Using `undefined` falls back safely to the system's default locale. Furthermore, `Intl.DateTimeFormat` should be cached outside render loops, as repeated instantiation or `toLocaleString` calls inside loops create significant CPU overhead.
+**Action:** When formatting dates in React render loops, cache a single `new Intl.DateTimeFormat(undefined, ...)` instance outside the loop using `useMemo` and call `.format(date)` instead of repeating `toLocaleString`.
