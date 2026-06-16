@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Chart } from 'react-chartjs-2';
 import 'chart.js/auto';
 
@@ -19,20 +19,31 @@ export default function Dashboard() {
       .then(data => setKills(data));
   }, []);
 
-  // Aggregation nach Gebiet
-  const areaMap: Record<string, number> = {};
-  kills.forEach(k => { areaMap[k.area] = (areaMap[k.area] || 0) + k.count; });
-  const areaLabels = Object.keys(areaMap);
-  const areaData = Object.values(areaMap);
+  // ⚡ Bolt Performance Improvement:
+  // 1. Memoize date formatter to avoid recreating it in the loop
+  // 2. Combine the two map aggregations into a single pass to minimize array iterations
+  // 3. Wrap everything in useMemo so we don't recalculate on re-renders unless 'kills' changes
+  const { areaLabels, areaData, monthLabels, monthData } = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
+    const aMap: Record<string, number> = {};
+    const mMap: Record<string, number> = {};
 
-  // Aggregation nach Monat
-  const monthMap: Record<string, number> = {};
-  kills.forEach(k => {
-    const month = new Date(k.date).toLocaleString('default', { month: 'short', year: 'numeric' });
-    monthMap[month] = (monthMap[month] || 0) + k.count;
-  });
-  const monthLabels = Object.keys(monthMap);
-  const monthData = Object.values(monthMap);
+    kills.forEach(k => {
+      // Aggregation nach Gebiet
+      aMap[k.area] = (aMap[k.area] || 0) + k.count;
+
+      // Aggregation nach Monat
+      const month = formatter.format(new Date(k.date));
+      mMap[month] = (mMap[month] || 0) + k.count;
+    });
+
+    return {
+      areaLabels: Object.keys(aMap),
+      areaData: Object.values(aMap),
+      monthLabels: Object.keys(mMap),
+      monthData: Object.values(mMap),
+    };
+  }, [kills]);
 
   return (
     <div className="p-4 text-white">
