@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing closing tags in Dashboard.tsx
+**Learning:** Some files in the repository may have invalid syntax due to truncated or incomplete code commits. `Dashboard.tsx` was missing its closing parenthesis and curly brace for the main function block, which only surfaced during standalone TypeScript verification. Furthermore, invisible line ending issues (CRLF vs LF) may disrupt merge diff tooling.
+**Action:** Always run code formatters/linters or robust standalone TypeScript compilations on seemingly simple modifications to identify unrelated syntax anomalies that could prevent the app from building.
