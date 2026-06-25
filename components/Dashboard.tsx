@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Chart } from 'react-chartjs-2';
 import 'chart.js/auto';
 
@@ -19,18 +19,29 @@ export default function Dashboard() {
       .then(data => setKills(data));
   }, []);
 
-  // Aggregation nach Gebiet
-  const areaMap: Record<string, number> = {};
-  kills.forEach(k => { areaMap[k.area] = (areaMap[k.area] || 0) + k.count; });
+  // Use useMemo to avoid recreating formatter on every loop iteration, also using `undefined` locale
+  const dateFormatter = useMemo(() => new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' }), []);
+
+  // One pass over the data for all aggregations
+  const { areaMap, monthMap } = useMemo(() => {
+    const areas: Record<string, number> = {};
+    const months: Record<string, number> = {};
+
+    kills.forEach(k => {
+      // Aggregation nach Gebiet
+      areas[k.area] = (areas[k.area] || 0) + k.count;
+
+      // Aggregation nach Monat
+      const month = dateFormatter.format(new Date(k.date));
+      months[month] = (months[month] || 0) + k.count;
+    });
+
+    return { areaMap: areas, monthMap: months };
+  }, [kills, dateFormatter]);
+
   const areaLabels = Object.keys(areaMap);
   const areaData = Object.values(areaMap);
 
-  // Aggregation nach Monat
-  const monthMap: Record<string, number> = {};
-  kills.forEach(k => {
-    const month = new Date(k.date).toLocaleString('default', { month: 'short', year: 'numeric' });
-    monthMap[month] = (monthMap[month] || 0) + k.count;
-  });
   const monthLabels = Object.keys(monthMap);
   const monthData = Object.values(monthMap);
 
@@ -52,4 +63,5 @@ export default function Dashboard() {
         className="inline-block mt-6 px-4 py-2 bg-lightgreen rounded hover:bg-green-600"
       >Daten als Excel exportieren</a>
     </div>
-	
+  );
+}
