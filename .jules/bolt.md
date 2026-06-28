@@ -1,0 +1,3 @@
+## 2024-06-28 - Optimized Date Formatting in Dashboard Loop
+**Learning:** Calling `Date.prototype.toLocaleString()` inside an aggregation loop for large datasets causes significant overhead because it instantiates a new date formatter on every iteration. Also, the locale argument `'default'` is an invalid BCP 47 language tag which can crash the formatting function; `undefined` must be used to inherit the system default.
+**Action:** When aggregating or formatting dates iteratively on the frontend, instantiate `Intl.DateTimeFormat(undefined, {...})` once outside the loop and use `formatter.format(date)` inside the loop. Merge multiple iteration passes (e.g. counting by area and month) into a single loop, and wrap the calculation in `useMemo`.
