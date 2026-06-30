@@ -1,0 +1,3 @@
+## 2024-06-25 - React Chart Data Aggregation
+**Learning:** Instantiating `Intl.DateTimeFormat` or calling `toLocaleDateString()` inside an aggregation loop iterating over many records causes significant CPU overhead and can block the main thread. Additionally, passing `'default'` as the locale to `Intl.DateTimeFormat` is an invalid BCP 47 language tag that can crash the application.
+**Action:** When formatting dates within loops or large data aggregations, always create a single `Intl.DateTimeFormat` instance outside the loop (using `undefined` for the system default locale) and call its `.format()` method inside the loop. Wrap the entire data processing logic in a `useMemo` hook to ensure it only runs when the raw data changes.
